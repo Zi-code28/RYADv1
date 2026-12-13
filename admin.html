@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin · Ryad Lux</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body {
+            font-family: 'Barlow', sans-serif;
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f5f5f5;
+        }
+
+        .login-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            margin: 4rem auto;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 0.8rem;
+            margin: 0.5rem 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 0.8rem;
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .panel {
+            display: none;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .panel h2 {
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            margin-right: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #d32f2f;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .product-list {
+            margin-top: 2rem;
+        }
+
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .product-item button {
+            margin-left: 0.5rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .status {
+            margin-top: 1rem;
+            padding: 0.5rem;
+            border-radius: 4px;
+        }
+
+        .status.ok {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-box" id="loginBox">
+        <h2>Panel de Administración</h2>
+        <p>Ingresa la clave para editar el catálogo.</p>
+        <input type="password" id="passwordInput" placeholder="Clave de administrador">
+        <button onclick="login()">Entrar</button>
+        <p id="loginError" style="color: red; display: none;">Clave incorrecta</p>
+    </div>
+
+    <div class="panel" id="adminPanel">
+        <h2>Administrar Productos</h2>
+        <div id="statusMessage"></div>
+
+        <!-- Formulario para añadir/editar -->
+        <div id="formContainer">
+            <h3 id="formTitle">Añadir Producto</h3>
+            <input type="hidden" id="editMode" value="add">
+            <input type="hidden" id="originalName" value="">
+
+            <div class="form-group">
+                <label>Nombre *</label>
+                <input type="text" id="fieldNombre" required>
+            </div>
+            <div class="form-group">
+                <label>Categoría</label>
+                <select id="fieldCategoria">
+                    <option value="Zapatillas">Zapatillas</option>
+                    <option value="Ropa">Ropa</option>
+                    <option value="Accesorios">Accesorios</option>
+                    <option value="Sunglasses">Sunglasses</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Público</label>
+                <select id="fieldPublico">
+                    <option value="men">Men's</option>
+                    <option value="women">Women's</option>
+                    <option value="kids">Kid's</option>
+                    <option value="unisex">Unisex</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Precio (S/)</label>
+                <input type="number" id="fieldPrecio" step="0.01" placeholder="Dejar vacío para 'Consultar'">
+            </div>
+            <div class="form-group">
+                <label>Etiqueta</label>
+                <input type="text" id="fieldEtiqueta" placeholder="Ej. Nuevo, Oferta">
+            </div>
+            <div class="form-group">
+                <label>Tallas</label>
+                <input type="text" id="fieldTallas" placeholder="Ej. 7.5 al 11">
+            </div>
+            <div class="form-group">
+                <label>Color</label>
+                <input type="text" id="fieldColor" placeholder="Ej. Negro">
+            </div>
+            <div class="form-group">
+                <label>Descripción</label>
+                <textarea id="fieldDescripcion" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Fotos (rutas separadas por coma)</label>
+                <input type="text" id="fieldFotos" placeholder="images/foto1.jpg, images/foto2.jpg">
+            </div>
+            <div class="form-group">
+                <label>Icono</label>
+                <input type="text" id="fieldIcono" placeholder="zapatilla, polo, gorra, lentes...">
+            </div>
+            <div class="form-group">
+                <label>Tono de fondo (0-360)</label>
+                <input type="number" id="fieldHue" value="120" min="0" max="360">
+            </div>
+
+            <button class="btn btn-primary" onclick="guardarProducto()">Guardar</button>
+            <button class="btn btn-secondary" onclick="resetForm()">Cancelar</button>
+        </div>
+
+        <div class="product-list">
+            <h3>Productos existentes</h3>
+            <div id="productList"></div>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ REEMPLAZA ESTA URL CON LA TUYA DE APPS SCRIPT
+        const API_URL = "https://script.google.com/macros/s/AKfycbwsUI1eYU5jMIYPlSNNTuStfgUwdz2l3b4MNytC2FaZPkKPDhS3UhbBmyFx98I0Kgzt/exec";
+        let adminPassword = "";
+        let currentProducts = [];
+
+        function login() {
+            const input = document.getElementById("passwordInput").value;
+            if (!input) return;
+
+            // Verificamos haciendo una petición de prueba (un update falso con contraseña incorrecta devuelve error)
+            // Mejor: guardamos la contraseña y la usamos en cada petición. Si es incorrecta, el servidor la rechaza.
+            adminPassword = input;
+
+            // Cargar productos para verificar que la contraseña es correcta
+            fetch(API_URL)
+                .then(r => r.json())
+                .then(data => {
+                    currentProducts = data.products || [];
+                    document.getElementById("loginBox").style.display = "none";
+                    document.getElementById("adminPanel").style.display = "block";
+                    renderProductList();
+                })
+                .catch(err => {
+                    document.getElementById("loginError").style.display = "block";
+                    document.getElementById("loginError").textContent = "Error de conexión. Intenta de nuevo.";
+                });
+        }
+
+        function renderProductList() {
+            const container = document.getElementById("productList");
+            container.innerHTML = "";
+            currentProducts.forEach((p, index) => {
+                const div = document.createElement("div");
+                div.className = "product-item";
+                div.innerHTML = `
+      <span><strong>${p.n || "Sin nombre"}</strong> (${p.c || "Sin categoría"})</span>
+      <div>
+        <button class="btn btn-secondary" onclick="editarProducto(${index})">Editar</button>
+        <button class="btn btn-danger" onclick="eliminarProducto('${p.n}')">Borrar</button>
+      </div>
+    `;
+                container.appendChild(div);
+            });
+        }
+
+        function editarProducto(index) {
+            const p = currentProducts[index];
+            document.getElementById("editMode").value = "update";
+            document.getElementById("originalName").value = p.n;
+            document.getElementById("formTitle").textContent = "Editar Producto: " + p.n;
+
+            document.getElementById("fieldNombre").value = p.n || "";
+            document.getElementById("fieldCategoria").value = p.c || "Zapatillas";
+            document.getElementById("fieldPublico").value = p.w || "men";
+            document.getElementById("fieldPrecio").value = p.p || "";
+            document.getElementById("fieldEtiqueta").value = p.tag || "";
+            document.getElementById("fieldTallas").value = p.t || "";
+            document.getElementById("fieldColor").value = p.k || "";
+            document.getElementById("fieldDescripcion").value = p.d || "";
+            document.getElementById("fieldFotos").value = (p.imgs || []).join(", ");
+            document.getElementById("fieldIcono").value = p.i || "";
+            document.getElementById("fieldHue").value = p.h || 120;
+        }
+
+        function resetForm() {
+            document.getElementById("editMode").value = "add";
+            document.getElementById("originalName").value = "";
+            document.getElementById("formTitle").textContent = "Añadir Producto";
+            document.getElementById("fieldNombre").value = "";
+            document.getElementById("fieldCategoria").value = "Zapatillas";
+            document.getElementById("fieldPublico").value = "men";
+            document.getElementById("fieldPrecio").value = "";
+            document.getElementById("fieldEtiqueta").value = "";
+            document.getElementById("fieldTallas").value = "";
+            document.getElementById("fieldColor").value = "";
+            document.getElementById("fieldDescripcion").value = "";
+            document.getElementById("fieldFotos").value = "";
+            document.getElementById("fieldIcono").value = "";
+            document.getElementById("fieldHue").value = 120;
+        }
+
+        function guardarProducto() {
+            const nombre = document.getElementById("fieldNombre").value.trim();
+            if (!nombre) { alert("El nombre es obligatorio"); return; }
+
+            const productData = {
+                nombre: nombre,
+                categoria: document.getElementById("fieldCategoria").value,
+                publico: document.getElementById("fieldPublico").value,
+                precio: document.getElementById("fieldPrecio").value,
+                etiqueta: document.getElementById("fieldEtiqueta").value,
+                tallas: document.getElementById("fieldTallas").value,
+                color: document.getElementById("fieldColor").value,
+                descripcion: document.getElementById("fieldDescripcion").value,
+                fotos: document.getElementById("fieldFotos").value.split(",").map(f => f.trim()).filter(f => f),
+                icono: document.getElementById("fieldIcono").value,
+                hue: document.getElementById("fieldHue").value
+            };
+
+            const action = document.getElementById("editMode").value;
+            const originalName = document.getElementById("originalName").value;
+
+            const payload = {
+                action: action,
+                password: adminPassword,
+                product: productData,
+                id: action === "update" ? originalName : nombre
+            };
+
+            fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" }, // ← cambia esto
+                body: JSON.stringify(payload)
+            })
+                .then(r => r.json())
+                .then(res => {
+                    if (res.success) {
+                        showStatus("Producto guardado correctamente", "ok");
+                        // Recargar la lista
+                        return fetch(API_URL).then(r => r.json());
+                    } else {
+                        throw new Error(res.error || "Error al guardar");
+                    }
+                })
+                .then(data => {
+                    currentProducts = data.products || [];
+                    renderProductList();
+                    resetForm();
+                })
+                .catch(err => {
+                    showStatus("Error: " + err.message, "error");
+                });
+        }
+
+        function eliminarProducto(nombre) {
+            if (!confirm("¿Seguro que quieres eliminar '" + nombre + "'?")) return;
+
+            fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" }, // ← cambia esto
+                body: JSON.stringify(payload)
+            })
+                .then(r => r.json())
+                .then(res => {
+                    if (res.success) {
+                        showStatus("Producto eliminado", "ok");
+                        return fetch(API_URL).then(r => r.json());
+                    } else {
+                        throw new Error(res.error || "Error al eliminar");
+                    }
+                })
+                .then(data => {
+                    currentProducts = data.products || [];
+                    renderProductList();
+                })
+                .catch(err => {
+                    showStatus("Error: " + err.message, "error");
+                });
+        }
+
+        function showStatus(msg, type) {
+            const el = document.getElementById("statusMessage");
+            el.textContent = msg;
+            el.className = "status " + type;
+            setTimeout(() => { el.textContent = ""; el.className = ""; }, 4000);
+        }
+    </script>
+
+</body>
+
+</html>
