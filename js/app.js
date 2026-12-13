@@ -8,8 +8,11 @@ var ICONS = {
   casaca: '<path d="M32 14 L44 12 L50 22 L56 12 L68 14 L88 34 L80 52 L72 46 L72 88 H28 V46 L20 52 L12 34 Z" fill="currentColor"/>',
   reloj: '<rect x="36" y="30" width="28" height="40" rx="8" fill="currentColor"/><path d="M40 8 H60 V30 H40 Z M40 70 H60 V92 H40 Z" fill="currentColor" opacity="0.6"/>'
 };
-var DATA = window.CATALOG;
-var PRODUCTS = DATA.products;
+
+var API_URL = "https://script.google.com/macros/s/AKfycbwsUI1eYU5jMIYPlSNNTuStfgUwdz2l3b4MNytC2FaZPkKPDhS3UhbBmyFx98I0Kgzt/exec";
+var DATA = { products: [] };
+var PRODUCTS = [];
+
 var CATS = ["All", "Zapatillas", "Ropa", "Accesorios", "Sunglasses"];
 var WHO = ["All", "Men's", "Women's", "Kid's"];
 var WHO_KEY = { "Men's": "men", "Women's": "women", "Kid's": "kids" };
@@ -88,4 +91,25 @@ chips.addEventListener("click", function (e) {
 
 q.addEventListener("input", function () { state.q = q.value; render(); });
 
-drawWho(); drawChips(); render();
+function cargarProductos() {
+  grid.innerHTML = '<p class="empty">Cargando catálogo...</p>';
+
+  fetch(API_URL)
+    .then(function (res) {
+      if (!res.ok) throw new Error("Error HTTP " + res.status);
+      return res.json();
+    })
+    .then(function (datos) {
+      DATA = datos;
+      PRODUCTS = datos.products || [];
+      drawWho();
+      drawChips();
+      render();
+    })
+    .catch(function (err) {
+      console.error("Error cargando productos:", err);
+      grid.innerHTML = '<p class="empty">No se pudieron cargar los productos. Revisa la consola o intenta más tarde.</p>';
+    });
+}
+
+document.addEventListener("DOMContentLoaded", cargarProductos);
